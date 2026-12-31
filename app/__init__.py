@@ -27,7 +27,13 @@ def create_app(config_name: str | None = None) -> Flask:
     limiter.init_app(app)
     socketio.init_app(app)
 
+    from app import models  # noqa: F401
+    from app.models import User
     from app.routes.main import main_bp
+
+    @login_manager.user_loader
+    def load_user(user_id: str):
+        return db.session.get(User, int(user_id))
 
     app.register_blueprint(main_bp)
 
@@ -55,3 +61,4 @@ def create_app(config_name: str | None = None) -> Flask:
         return "Internal server error", 500
 
     return app
+
