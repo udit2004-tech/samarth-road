@@ -11,6 +11,9 @@
       <button class="nav-btn" data-section="vehicles">Vehicles</button>
       <button class="nav-btn" data-section="events">Events</button>
       <button class="nav-btn" data-section="devices">IoT Devices</button>
+      <button class="nav-btn" data-section="notifications">Notifications</button>
+      <button class="nav-btn" data-section="users">Users &amp; Roles</button>
+      <button class="nav-btn" data-section="audit">Audit Logs</button>
       <button class="nav-btn" data-section="modules">10 Modules</button>
     </nav>
     <div class="side-note">Prototype mode<br>Mock integrations<br>Simulated hardware</div>
@@ -34,6 +37,11 @@
 
     <section id="section-overview" class="section active">
       <div class="cards" id="summary-cards"></div>
+      <div class="grid-2">
+        <div class="panel"><h3>Events by severity</h3><div class="chart-wrap" style="position:relative;height:260px"><canvas id="severity-chart"></canvas></div></div>
+        <div class="panel"><h3>Events by module</h3><div class="chart-wrap" style="position:relative;height:260px"><canvas id="module-chart"></canvas></div></div>
+      </div>
+      <div class="panel"><h3>GIS map — demo location, Bareilly</h3><p class="muted">Demonstration marker only. Real node locations arrive with the IoT phase.</p><div id="gis-map" style="height:340px;width:100%;border-radius:14px"></div></div>
       <div class="panel">
         <h3>Recent events</h3>
         <div id="recent-events" class="list"></div>
@@ -79,9 +87,24 @@
       <div class="panel"><h3>IoT devices</h3><div id="devices-list" class="list"></div></div>
     </section>
 
+    <section id="section-notifications" class="section"><div class="panel"><h3>Notifications</h3><div id="notifications-list" class="list"></div></div></section>
+
+    <section id="section-users" class="section"><div class="panel"><h3>Users &amp; roles</h3><div id="users-list" class="list"></div></div></section>
+
+    <section id="section-audit" class="section"><div class="panel"><h3>Audit logs</h3><div id="audit-list" class="list"></div></div></section>
+
     <section id="section-modules" class="section">
       <div class="cards" id="modules-grid"></div>
     </section>
   </main>
 </div>
 {% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231b') }}"></script>
+{% endblock %}
+
+
+

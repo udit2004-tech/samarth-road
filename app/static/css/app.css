@@ -73,3 +73,9 @@ input,select{background:var(--bg);color:var(--text);border:1px solid var(--borde
   .sidebar nav{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
   .side-note{display:none}
 }
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+#gis-map{height:320px;border-radius:14px;border:1px solid var(--border);z-index:0}
+.chart-wrap{position:relative;height:260px}
+#gis-map{height:340px !important;min-height:340px;width:100%}
+.grid-2 .panel{margin-top:0}
+.grid-2{margin-top:1rem}

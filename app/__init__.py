@@ -29,6 +29,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     from app import models  # noqa: F401
     from app.models import User
+    from app.routes.admin import admin_bp
     from app.routes.auth import auth_bp
     from app.routes.core import core_bp
     from app.routes.integrations import integrations_bp
@@ -41,6 +42,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     app.register_blueprint(main_bp)
     app.register_blueprint(pages_bp)
+    app.register_blueprint(admin_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(core_bp)
     app.register_blueprint(integrations_bp)
@@ -77,6 +79,7 @@ def create_app(config_name: str | None = None) -> Flask:
         return "Internal server error", 500
 
     return app
+
 
 
 
