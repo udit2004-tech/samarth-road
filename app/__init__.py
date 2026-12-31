@@ -29,6 +29,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     from app import models  # noqa: F401
     from app.models import User
+    from app.routes.auth import auth_bp
     from app.routes.main import main_bp
 
     @login_manager.user_loader
@@ -36,6 +37,11 @@ def create_app(config_name: str | None = None) -> Flask:
         return db.session.get(User, int(user_id))
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+
+    @login_manager.unauthorized_handler
+    def unauthorized():
+        return jsonify({"error": "Authentication required"}), 401
 
     from app.cli import register_cli
 
@@ -65,5 +71,6 @@ def create_app(config_name: str | None = None) -> Flask:
         return "Internal server error", 500
 
     return app
+
 
 
