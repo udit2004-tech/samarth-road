@@ -16,6 +16,7 @@
       <button class="nav-btn" data-section="audit" data-i18n="audit">Audit Logs</button>
       <button class="nav-btn" data-section="ai" data-i18n="ai">AI Analysis</button>
       <button class="nav-btn" data-section="iot" data-i18n="iot">IoT Control</button>
+      <button class="nav-btn" data-section="command" data-i18n="command">Command Centre</button>
       <button class="nav-btn" data-section="live" data-i18n="live">Live Feed</button>
       <button class="nav-btn" data-section="settings" data-i18n="settings">Settings</button>
       <button class="nav-btn" data-section="modules" data-i18n="modules">10 Modules</button>
@@ -103,6 +104,8 @@
 
     <section id="section-iot" class="section"><div class="panel"><h3>Simulated IoT control</h3><p class="muted">Hardware is not connected yet. These controls simulate Arduino/ESP32 sensors and actuators. Every alert is labelled simulated.</p><p id="iot-state" class="muted">Loading state...</p></div><div class="panel"><h3>Sensors</h3><label>Water level % <input type="range" id="iot-water" min="0" max="100" value="20"></label><button class="btn" data-sensor="water_level" data-input="iot-water" type="button">Send water reading</button><label>Glare LDR <input type="range" id="iot-glare" min="0" max="1023" value="300"></label><button class="btn" data-sensor="glare" data-input="iot-glare" type="button">Send glare reading</button><label>Blind-spot distance cm <input type="range" id="iot-blind" min="2" max="400" value="250"></label><button class="btn" data-sensor="blindspot" data-input="iot-blind" type="button">Send distance reading</button></div><div class="panel"><h3>Actuators</h3><label><input type="checkbox" id="iot-vehicle"> Vehicle present in bollard path</label><button class="btn" data-device="bollard" data-action="raise" type="button">Raise bollard</button><button class="btn" data-device="bollard" data-action="lower" type="button">Lower bollard</button><button class="btn" data-device="bollard" data-action="emergency_release" type="button">Emergency release</button><button class="btn" data-device="toll_barrier" data-action="open" type="button">Open toll barrier</button><button class="btn" data-device="toll_barrier" data-action="close" type="button">Close toll barrier</button><button class="btn primary" data-device="signal" data-action="emergency_green" type="button">Emergency green corridor</button><button class="btn" data-device="signal" data-action="normal" type="button">Signal normal</button><p id="iot-message" class="muted"></p></div></section>
 
+    <section id="section-command" class="section"><div class="panel"><h3>Hit-and-run suspect vehicle alert</h3><p class="muted">Demonstration alert with simulated nodes. No vehicle is immobilized or trapped.</p><form id="suspect-form" class="form-row"><input id="suspect-plate" required placeholder="Plate e.g. UP25AB1234"><input id="suspect-colour" placeholder="Colour"><input id="suspect-category" placeholder="Category e.g. car"><input id="suspect-radius" type="number" min="1" max="50" value="10"><button class="btn primary" type="submit">Create alert</button></form><div class="form-row"><button class="btn" id="suspect-sighting" type="button">Simulate sighting</button><button class="btn" id="suspect-clear" type="button">All clear</button></div><p id="suspect-message" class="muted"></p></div><div class="panel"><h3>Citizen grievance</h3><form id="grievance-form" class="form-row"><input id="grievance-title" required placeholder="Grievance title"><input id="grievance-location" placeholder="Location"><input id="grievance-description" required placeholder="Describe the problem"><button class="btn primary" type="submit">Submit grievance</button></form><p id="grievance-message" class="muted"></p></div><div class="panel"><h3>Road safety analytics</h3><button class="btn" id="analytics-btn" type="button">Load analytics</button><div id="analytics-result" class="list"></div></div></section>
+
     <section id="section-live" class="section"><div class="panel"><h3>Live event feed</h3><p class="muted">Connection: <span id="live-status" class="badge">connecting</span></p><p class="muted">The simulator creates clearly labelled simulated events for demonstration. They are not real detections and require human review.</p><button class="btn primary" id="simulate-btn" type="button">Simulate event</button></div><div id="live-feed" class="list"></div></section>
 
     <section id="section-settings" class="section"><div class="panel"><h3>Reports</h3><p class="muted">Download all events as CSV. Demo rows remain labelled simulated.</p><a class="btn primary" href="/api/reports/events.csv">Download events CSV</a></div><form id="password-form" class="panel form-row"><input type="password" id="current-password" required placeholder="Current password" autocomplete="current-password"><input type="password" id="new-password" required minlength="10" placeholder="New password (min 10 characters)" autocomplete="new-password"><button class="btn primary" type="submit">Change password</button></form><p id="settings-message" class="muted"></p></section>
@@ -118,8 +121,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231h') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231i') }}"></script>
 {% endblock %}
+
 
 
 

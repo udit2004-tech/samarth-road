@@ -363,3 +363,104 @@ if (passwordForm) {
     });
   });
 })();
+
+/* Phase 8: command centre. */
+(function initCommand() {
+  const suspectForm = document.getElementById("suspect-form");
+  if (!suspectForm) return;
+  let alertId = null;
+  const suspectMessage = document.getElementById("suspect-message");
+
+  suspectForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const data = await api("/api/command/suspect-alerts", {
+        method: "POST",
+        body: JSON.stringify({
+          plate: document.getElementById("suspect-plate").value,
+          colour: document.getElementById("suspect-colour").value,
+          category: document.getElementById("suspect-category").value,
+          radius_km: Number(document.getElementById("suspect-radius").value)
+        })
+      });
+      alertId = data.id;
+      suspectMessage.textContent =
+        "Alert #" + alertId + " created. Simulated nodes notified within radius.";
+    } catch (e) {
+      suspectMessage.textContent = e.message;
+    }
+  });
+
+  document.getElementById("suspect-sighting").addEventListener("click", async () => {
+    if (!alertId) {
+      suspectMessage.textContent = "Create an alert first.";
+      return;
+    }
+    try {
+      await api("/api/command/suspect-alerts/" + alertId + "/sighting", {
+        method: "POST", body: "{}"
+      });
+      suspectMessage.textContent = "Simulated sighting recorded for alert #" + alertId;
+    } catch (e) {
+      suspectMessage.textContent = e.message;
+    }
+  });
+
+  document.getElementById("suspect-clear").addEventListener("click", async () => {
+    if (!alertId) {
+      suspectMessage.textContent = "Create an alert first.";
+      return;
+    }
+    try {
+      await api("/api/command/suspect-alerts/" + alertId + "/all-clear", {
+        method: "POST", body: "{}"
+      });
+      suspectMessage.textContent = "All clear. Alert #" + alertId + " closed.";
+      alertId = null;
+    } catch (e) {
+      suspectMessage.textContent = e.message;
+    }
+  });
+
+  document.getElementById("grievance-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("grievance-message");
+    try {
+      const data = await api("/api/command/grievances", {
+        method: "POST",
+        body: JSON.stringify({
+          title: document.getElementById("grievance-title").value,
+          location: document.getElementById("grievance-location").value,
+          description: document.getElementById("grievance-description").value
+        })
+      });
+      message.textContent = "Grievance #" + data.id + " submitted for review.";
+    } catch (e) {
+      message.textContent = e.message;
+    }
+  });
+
+  document.getElementById("analytics-btn").addEventListener("click", async () => {
+    const box = document.getElementById("analytics-result");
+    try {
+      const data = await api("/api/command/analytics");
+      box.innerHTML = "";
+      [
+        "Road Safety Score: " + data.road_safety_score + " / 100",
+        "Total events: " + data.total_events,
+        "Open critical: " + data.open_critical,
+        "Open warning: " + data.open_warning,
+        "Pending review: " + data.pending_review,
+        "By source: " + JSON.stringify(data.by_source),
+        "Formula: " + data.score_formula
+      ].forEach((text) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.textContent = text;
+        box.appendChild(row);
+      });
+    } catch (e) {
+      box.textContent = e.message;
+    }
+  });
+})();
