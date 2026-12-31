@@ -1,0 +1,37 @@
+﻿# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+*.key
+*.pem
+
+# Local database and runtime files
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+logs/
+*.log
+
+# AI model weights and generated evidence
+ai_models/**/*.pt
+ai_models/**/*.onnx
+ai_models/**/*.engine
+evidence/
+uploads/
+
+# Sample media
+sample_data/videos/*
+!sample_data/videos/.gitkeep
+
+# Editors and operating system
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

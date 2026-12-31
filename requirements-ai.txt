@@ -1,0 +1,1 @@
+﻿# AI dependencies are pinned in Phase 6. Kept separate from core requirements.
