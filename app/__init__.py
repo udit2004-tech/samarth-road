@@ -36,6 +36,8 @@ def create_app(config_name: str | None = None) -> Flask:
     from app.routes.main import main_bp
     from app.routes.pages import pages_bp
     from app.routes.reports import reports_bp
+    from app.routes.simulations import simulations_bp
+    from app.realtime import register_realtime
 
     @login_manager.user_loader
     def load_user(user_id: str):
@@ -44,6 +46,8 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(main_bp)
     app.register_blueprint(pages_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(simulations_bp)
+    register_realtime(socketio)
     app.register_blueprint(admin_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(core_bp)
@@ -81,6 +85,7 @@ def create_app(config_name: str | None = None) -> Flask:
         return "Internal server error", 500
 
     return app
+
 
 
 

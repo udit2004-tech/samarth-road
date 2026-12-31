@@ -14,6 +14,7 @@
       <button class="nav-btn" data-section="notifications" data-i18n="notifications">Notifications</button>
       <button class="nav-btn" data-section="users" data-i18n="users">Users &amp; Roles</button>
       <button class="nav-btn" data-section="audit" data-i18n="audit">Audit Logs</button>
+      <button class="nav-btn" data-section="live" data-i18n="live">Live Feed</button>
       <button class="nav-btn" data-section="settings" data-i18n="settings">Settings</button>
       <button class="nav-btn" data-section="modules" data-i18n="modules">10 Modules</button>
     </nav>
@@ -95,6 +96,8 @@
 
     <section id="section-audit" class="section"><div class="panel"><h3>Audit logs</h3><div id="audit-list" class="list"></div></div></section>
 
+    <section id="section-live" class="section"><div class="panel"><h3>Live event feed</h3><p class="muted">Connection: <span id="live-status" class="badge">connecting</span></p><p class="muted">The simulator creates clearly labelled simulated events for demonstration. They are not real detections and require human review.</p><button class="btn primary" id="simulate-btn" type="button">Simulate event</button></div><div id="live-feed" class="list"></div></section>
+
     <section id="section-settings" class="section"><div class="panel"><h3>Reports</h3><p class="muted">Download all events as CSV. Demo rows remain labelled simulated.</p><a class="btn primary" href="/api/reports/events.csv">Download events CSV</a></div><form id="password-form" class="panel form-row"><input type="password" id="current-password" required placeholder="Current password" autocomplete="current-password"><input type="password" id="new-password" required minlength="10" placeholder="New password (min 10 characters)" autocomplete="new-password"><button class="btn primary" type="submit">Change password</button></form><p id="settings-message" class="muted"></p></section>
 
     <section id="section-modules" class="section">
@@ -106,9 +109,11 @@
 {% block scripts %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231c') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231d') }}"></script>
 {% endblock %}
+
 
 
 

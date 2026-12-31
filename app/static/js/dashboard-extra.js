@@ -160,3 +160,52 @@ if (passwordForm) {
     }
   });
 }
+
+/* Phase 5: real-time live feed. */
+(function initLiveFeed() {
+  const statusEl = document.getElementById("live-status");
+  const feedEl = document.getElementById("live-feed");
+  const simulateBtn = document.getElementById("simulate-btn");
+  if (!statusEl || !feedEl) return;
+
+  function addFeedItem(event) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const title = document.createElement("strong");
+    title.textContent = event.title || event.event_type || "Event";
+    const meta = document.createElement("div");
+    meta.className = "muted";
+    meta.textContent =
+      (event.module || "") + " | " + (event.severity || "") +
+      " | source: " + (event.source_type || "") +
+      " | review: " + (event.review_status || "pending");
+    row.appendChild(title);
+    row.appendChild(meta);
+    feedEl.prepend(row);
+  }
+
+  if (window.io) {
+    const socket = io();
+    socket.on("connect", () => { statusEl.textContent = "connected"; });
+    socket.on("disconnect", () => { statusEl.textContent = "disconnected"; });
+    socket.on("connection_status", (data) => {
+      statusEl.textContent = data.status + " as " + data.user;
+    });
+    socket.on("event_created", addFeedItem);
+  } else {
+    statusEl.textContent = "library unavailable";
+  }
+
+  if (simulateBtn) {
+    simulateBtn.addEventListener("click", async () => {
+      simulateBtn.disabled = true;
+      try {
+        await api("/api/simulations/event", { method: "POST", body: "{}" });
+      } catch (e) {
+        statusEl.textContent = e.message;
+      } finally {
+        simulateBtn.disabled = false;
+      }
+    });
+  }
+})();
