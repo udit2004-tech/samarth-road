@@ -48,3 +48,9 @@ tested phase by phase; unfinished features are never presented as complete.
     python -m pip install -r requirements.txt
 
 Application run instructions are added with the backend phase.
+
+
+## Progress
+
+Phase 3 backend complete: authentication, RBAC with 9 roles and 22 permissions, core APIs, mock government adapters, sandbox payments and labelled demo data. 15 automated tests pass. Next: Phase 4 premium ICCC dashboard.
+
