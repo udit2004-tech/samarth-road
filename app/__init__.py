@@ -1,0 +1,57 @@
+﻿"""SAMARTH-Road application factory."""
+
+import os
+from pathlib import Path
+
+from flask import Flask, jsonify, request
+
+from app.extensions import csrf, db, limiter, login_manager, migrate, socketio
+from config import CONFIGS, ProductionConfig
+
+
+def create_app(config_name: str | None = None) -> Flask:
+    """Create and configure the Flask application."""
+    app = Flask(__name__, instance_relative_config=True)
+    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+
+    selected = config_name or os.getenv("FLASK_ENV", "development")
+    config_class = CONFIGS.get(selected, CONFIGS["development"])
+    app.config.from_object(config_class)
+    if selected == "production":
+        ProductionConfig.validate()
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+    limiter.init_app(app)
+    socketio.init_app(app)
+
+    from app.routes.main import main_bp
+
+    app.register_blueprint(main_bp)
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
+        return response
+
+    @app.errorhandler(404)
+    def not_found(error):
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Not found"}), 404
+        return "Page not found", 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        db.session.rollback()
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Internal server error"}), 500
+        return "Internal server error", 500
+
+    return app
