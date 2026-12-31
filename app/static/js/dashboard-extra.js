@@ -243,6 +243,12 @@ if (passwordForm) {
           item.class_name + " | confidence " + item.confidence.toFixed(2);
         list.appendChild(row);
       });
+      (data.alerts || []).forEach((alert) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.textContent = "ALERT: " + alert.title + " (" + alert.severity + ")";
+        list.appendChild(row);
+      });
       message.textContent =
         "Done. Event #" + data.event_id + " saved for human review.";
     } catch (e) {
@@ -297,3 +303,4 @@ if (passwordForm) {
     }
   });
 })();
+

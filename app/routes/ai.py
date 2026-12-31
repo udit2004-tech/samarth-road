@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 
 from app.ai_engine.anpr import read_plate
 from app.ai_engine.detector import analyze_image
+from app.ai_engine.rules import evaluate_detections
 from app.integrations.mock_services import vahan_lookup
 from app.extensions import db
 from app.models import Event, Evidence
@@ -84,6 +85,25 @@ def analyze():
     )
     publish_event(event)
 
+    alerts = []
+    for alert in evaluate_detections(summary):
+        alert_event = Event(
+            event_type=alert["event_type"],
+            module=alert["module"],
+            severity=alert["severity"],
+            status="open",
+            title=alert["title"],
+            description=alert["description"],
+            source_type="real",
+            confidence=event.confidence,
+            location_name="Uploaded image",
+            review_status="pending",
+            event_metadata={"parent_event_id": event.id, "summary": summary},
+            occurred_at=utc_now(),
+        )
+        publish_event(alert_event)
+        alerts.append({"event_id": alert_event.id, "title": alert_event.title, "severity": alert_event.severity})
+
     digest = hashlib.sha256(original_path.read_bytes()).hexdigest()
     db.session.add(
         Evidence(
@@ -112,6 +132,7 @@ def analyze():
             "detections": analysis["detections"],
             "model_version": analysis["model_version"],
             "annotated_url": f"/api/ai/evidence/{annotated_name}",
+            "alerts": alerts,
         }
     )
 
@@ -196,3 +217,4 @@ def anpr():
             "mock_vahan": mock_vahan,
         }
     )
+
