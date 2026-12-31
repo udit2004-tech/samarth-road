@@ -86,8 +86,9 @@ class User(UserMixin, TimestampMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 
     def has_permission(self, code: str) -> bool:
-        if not self.is_active:
+        if self.is_active is False:
             return False
         if self.role.name == "super_admin":
             return True
         return any(permission.code == code for permission in self.role.permissions)
+

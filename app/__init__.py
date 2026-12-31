@@ -37,6 +37,10 @@ def create_app(config_name: str | None = None) -> Flask:
 
     app.register_blueprint(main_bp)
 
+    from app.cli import register_cli
+
+    register_cli(app)
+
     @app.after_request
     def add_security_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -61,4 +65,5 @@ def create_app(config_name: str | None = None) -> Flask:
         return "Internal server error", 500
 
     return app
+
 
