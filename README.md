@@ -54,3 +54,16 @@ Application run instructions are added with the backend phase.
 
 Phase 3 backend complete: authentication, RBAC with 9 roles and 22 permissions, core APIs, mock government adapters, sandbox payments and labelled demo data. 15 automated tests pass. Next: Phase 4 premium ICCC dashboard.
 
+
+## Software prototype status
+
+Working now: secure login and RBAC, ICCC dashboard with charts
+and GIS map, real-time live feed, YOLO image analysis, ANPR OCR
+with Indian plate correction, AI safety rules, simulated IoT
+sensors and actuators with bollard safety interlock, hit-and-run
+suspect alerts, citizen grievances, road safety analytics,
+notifications, audit logs, Hindi/English sidebar and CSV reports.
+
+Government integrations are mock or sandbox adapters. Hardware
+is simulated until the miniature model is built and connected.
+Every AI detection is suspected and requires human review.
