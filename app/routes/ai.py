@@ -1,4 +1,5 @@
-﻿"""AI image analysis APIs."""
+﻿from app.ai_engine.video import analyze_video
+"""AI image analysis APIs."""
 
 import hashlib
 import uuid
@@ -49,7 +50,8 @@ def analyze():
 
     try:
         analysis = analyze_image(original_path, annotated_path)
-    except Exception:
+    except Exception as error:
+        print('Video analysis error:', repr(error))
         return jsonify({"error": "AI analysis failed on this image."}), 500
 
     summary = analysis["summary"]
@@ -161,7 +163,8 @@ def anpr():
 
     try:
         result = read_plate(image_path)
-    except Exception:
+    except Exception as error:
+        print('Video analysis error:', repr(error))
         return jsonify({"error": "Plate OCR failed on this image."}), 500
 
     best = result["best"]
@@ -217,4 +220,88 @@ def anpr():
             "mock_vahan": mock_vahan,
         }
     )
+
+
+
+@ai_bp.post("/analyze-video")
+@permission_required("events.manage")
+def analyze_video_route():
+    """Analyze sampled frames from an uploaded road video."""
+    uploaded = request.files.get("video")
+    if uploaded is None or not uploaded.filename:
+        return jsonify({"error": "Please choose a video file."}), 400
+    extension = uploaded.filename.rsplit(".", 1)[-1].lower()
+    if extension not in {"mp4", "webm", "mov", "avi"}:
+        return jsonify({"error": "Only MP4, WEBM, MOV or AVI videos are allowed."}), 400
+    video_path = evidence_dir() / f"{uuid.uuid4().hex}-video.{extension}"
+    uploaded.save(video_path)
+    try:
+        analysis = analyze_video(str(video_path))
+    except Exception as error:
+        print('Video analysis error:', repr(error))
+        return jsonify({"error": "AI video analysis failed on this video."}), 500
+    summary = analysis["summary"]
+    title = (
+        f"AI video analysis: max {summary['vehicles']} vehicle(s), "
+        f"{summary['persons']} person(s), {summary['animals']} animal(s)"
+    )
+    event = Event(
+        event_type="AI_VIDEO_ANALYSIS",
+        module="ai_detection",
+        severity="critical" if summary["animals"] else "info",
+        status="open",
+        title=title,
+        description=(
+            "Real YOLO detection on sampled video frames. "
+            "Counts are maximum observed in sampled frames, "
+            "not a total vehicle count. Human review is required."
+        ),
+        source_type="real",
+        location_name="Uploaded video",
+        review_status="pending",
+        event_metadata={
+            "input_type": "uploaded_video",
+            "model_version": analysis["model_version"],
+            "frames_analyzed": analysis["frames_analyzed"],
+            "frames": analysis["frames"],
+            "summary": summary,
+            "original_filename": secure_filename(uploaded.filename),
+        },
+        occurred_at=utc_now(),
+    )
+    publish_event(event)
+    alerts = []
+    for alert in evaluate_detections(summary):
+        alert_event = Event(
+            event_type=alert["event_type"],
+            module=alert["module"],
+            severity=alert["severity"],
+            status="open",
+            title=alert["title"],
+            description=alert["description"],
+            source_type="real",
+            location_name="Uploaded video",
+            review_status="pending",
+            event_metadata={"parent_event_id": event.id, "summary": summary},
+            occurred_at=utc_now(),
+        )
+        publish_event(alert_event)
+        alerts.append({"event_id": alert_event.id, "title": alert_event.title})
+    record_audit(
+        "ai.video_analyzed", user=current_user,
+        entity_type="event", entity_id=event.id,
+        details={"summary": summary, "frames": analysis["frames_analyzed"]},
+    )
+    db.session.commit()
+    return jsonify(
+        {
+            "event_id": event.id,
+            "title": title,
+            "summary": summary,
+            "frames_analyzed": analysis["frames_analyzed"],
+            "alerts": alerts,
+        }
+    )
+
+
 

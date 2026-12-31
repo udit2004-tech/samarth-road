@@ -464,3 +464,51 @@ if (passwordForm) {
     }
   });
 })();
+
+/* Step 2: video analysis upload. */
+(function initVideo() {
+  const form = document.getElementById("video-form");
+  if (!form) return;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("video-message");
+    const result = document.getElementById("video-result");
+    const file = document.getElementById("video-file").files[0];
+    if (!file) return;
+    message.textContent = "Analyzing video frames. Please wait...";
+    result.innerHTML = "";
+    try {
+      const csrf = await api("/api/auth/csrf");
+      const body = new FormData();
+      body.append("video", file);
+      const response = await fetch("/api/ai/analyze-video", {
+        method: "POST",
+        headers: { "X-CSRFToken": csrf.csrf_token },
+        body
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Video analysis failed.");
+      message.textContent = data.title;
+      [
+        "Frames analyzed: " + data.frames_analyzed,
+        "Maximum vehicles: " + data.summary.vehicles,
+        "Maximum persons: " + data.summary.persons,
+        "Maximum animals: " + data.summary.animals,
+        "Event #" + data.event_id + " saved for human review."
+      ].forEach((text) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.textContent = text;
+        result.appendChild(row);
+      });
+      (data.alerts || []).forEach((alert) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.textContent = "ALERT: " + alert.title;
+        result.appendChild(row);
+      });
+    } catch (e) {
+      message.textContent = e.message;
+    }
+  });
+})();
