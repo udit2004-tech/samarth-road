@@ -209,3 +209,44 @@ if (passwordForm) {
     });
   }
 })();
+
+/* Phase 6: AI image analysis upload. */
+(function initAiAnalysis() {
+  const form = document.getElementById("ai-form");
+  if (!form) return;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("ai-message");
+    const fileInput = document.getElementById("ai-image");
+    if (!fileInput.files.length) return;
+    message.textContent = "Analyzing image on this computer...";
+    try {
+      const csrf = await api("/api/auth/csrf");
+      const formData = new FormData();
+      formData.append("image", fileInput.files[0]);
+      const response = await fetch("/api/ai/analyze", {
+        method: "POST",
+        headers: { "X-CSRFToken": csrf.csrf_token },
+        body: formData
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Analysis failed.");
+      document.getElementById("ai-result").hidden = false;
+      document.getElementById("ai-title").textContent = data.title;
+      document.getElementById("ai-annotated").src = data.annotated_url;
+      const list = document.getElementById("ai-detections");
+      list.innerHTML = "";
+      data.detections.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.textContent =
+          item.class_name + " | confidence " + item.confidence.toFixed(2);
+        list.appendChild(row);
+      });
+      message.textContent =
+        "Done. Event #" + data.event_id + " saved for human review.";
+    } catch (e) {
+      message.textContent = e.message;
+    }
+  });
+})();

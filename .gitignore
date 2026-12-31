@@ -35,3 +35,6 @@ sample_data/videos/*
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+sample_data/images/*.jpg
+sample_data/images/*.png

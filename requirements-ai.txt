@@ -1,1 +1,3 @@
-﻿# AI dependencies are pinned in Phase 6. Kept separate from core requirements.
+﻿# SAMARTH-Road AI dependencies (Phase 6)
+# Installed separately so the core dashboard stays light.
+ultralytics==8.4.264
