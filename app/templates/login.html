@@ -1,0 +1,23 @@
+﻿{% extends "base.html" %}
+{% block title %}Login — SAMARTH-Road{% endblock %}
+{% block body %}
+<main class="login-wrap">
+  <section class="login-card">
+    <div class="brand-mark">S</div>
+    <h1>SAMARTH-Road</h1>
+    <p class="tagline">Intelligent Roads. Safer Journeys. Smarter India.</p>
+    <p class="muted">Smart Automated Monitoring &amp; Road Traffic Hub — ICCC console. Prototype: government integrations are mock, hardware is simulated.</p>
+    <form id="login-form">
+      <label>Email
+        <input type="email" id="login-email" required autocomplete="username" placeholder="you@example.com">
+      </label>
+      <label>Password
+        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Your password">
+      </label>
+      <label class="check"><input type="checkbox" id="login-remember"> Remember me</label>
+      <p id="login-error" class="error" hidden></p>
+      <button type="submit" class="btn primary full" id="login-button">Sign in to ICCC</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,87 @@
+﻿{% extends "base.html" %}
+{% block title %}ICCC Dashboard — SAMARTH-Road{% endblock %}
+{% block body %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark small">S</span>
+      <div><strong>SAMARTH-Road</strong><small>ICCC Console</small></div>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-section="overview">Overview</button>
+      <button class="nav-btn" data-section="vehicles">Vehicles</button>
+      <button class="nav-btn" data-section="events">Events</button>
+      <button class="nav-btn" data-section="devices">IoT Devices</button>
+      <button class="nav-btn" data-section="modules">10 Modules</button>
+    </nav>
+    <div class="side-note">Prototype mode<br>Mock integrations<br>Simulated hardware</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="page-title">Overview</h2>
+        <p class="muted" id="user-line">Loading user…</p>
+      </div>
+      <div class="top-actions">
+        <input id="global-search" type="search" placeholder="Search current list…">
+        <button class="btn" id="theme-btn" type="button">Light theme</button>
+        <button class="btn" id="refresh-btn" type="button">Refresh</button>
+        <button class="btn danger" id="logout-btn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <p id="page-error" class="error" hidden></p>
+
+    <section id="section-overview" class="section active">
+      <div class="cards" id="summary-cards"></div>
+      <div class="panel">
+        <h3>Recent events</h3>
+        <div id="recent-events" class="list"></div>
+      </div>
+    </section>
+
+    <section id="section-vehicles" class="section">
+      <form id="vehicle-form" class="panel form-row">
+        <input id="vehicle-registration" required placeholder="Registration, e.g. UP25AB1234">
+        <select id="vehicle-category">
+          <option value="motorcycle">Motorcycle</option>
+          <option value="car">Car</option>
+          <option value="auto_rickshaw">Auto rickshaw</option>
+          <option value="truck">Truck</option>
+          <option value="bus">Bus</option>
+        </select>
+        <input id="vehicle-colour" placeholder="Colour">
+        <button class="btn primary" type="submit">Add vehicle</button>
+      </form>
+      <div class="panel"><h3>Vehicles</h3><div id="vehicles-list" class="list"></div></div>
+    </section>
+
+    <section id="section-events" class="section">
+      <div class="panel">
+        <h3>Events — human review required</h3>
+        <p class="muted">A detection is a suspected event, not proof of a legal offence. Demo events are labelled simulated.</p>
+        <div id="events-list" class="list"></div>
+      </div>
+    </section>
+
+    <section id="section-devices" class="section">
+      <form id="device-form" class="panel form-row">
+        <input id="device-code" required placeholder="Device code, e.g. ROAD_NODE_003">
+        <input id="device-name" required placeholder="Device name">
+        <select id="device-type">
+          <option value="esp32">ESP32</option>
+          <option value="arduino">Arduino</option>
+          <option value="camera">Camera</option>
+          <option value="sensor">Sensor</option>
+        </select>
+        <button class="btn primary" type="submit">Add device</button>
+      </form>
+      <div class="panel"><h3>IoT devices</h3><div id="devices-list" class="list"></div></div>
+    </section>
+
+    <section id="section-modules" class="section">
+      <div class="cards" id="modules-grid"></div>
+    </section>
+  </main>
+</div>
+{% endblock %}
