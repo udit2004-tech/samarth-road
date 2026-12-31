@@ -250,3 +250,50 @@ if (passwordForm) {
     }
   });
 })();
+
+/* Phase 6: ANPR plate reader upload. */
+(function initAnpr() {
+  const form = document.getElementById("anpr-form");
+  if (!form) return;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("anpr-message");
+    const resultBox = document.getElementById("anpr-result");
+    const fileInput = document.getElementById("anpr-image");
+    if (!fileInput.files.length) return;
+    message.textContent = "Reading plate with OCR... first run may take a minute.";
+    resultBox.innerHTML = "";
+    try {
+      const csrf = await api("/api/auth/csrf");
+      const formData = new FormData();
+      formData.append("image", fileInput.files[0]);
+      const response = await fetch("/api/ai/anpr", {
+        method: "POST",
+        headers: { "X-CSRFToken": csrf.csrf_token },
+        body: formData
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "ANPR failed.");
+      const rows = [];
+      rows.push("Plate: " + (data.plate || "not read"));
+      rows.push("Indian format valid: " + (data.format_valid ? "yes" : "no"));
+      if (data.mock_vahan) {
+        rows.push(
+          "Mock vehicle: " + data.mock_vahan.category + ", " +
+          data.mock_vahan.colour + ", " + data.mock_vahan.fuel_type +
+          " (demonstration data only)"
+        );
+      }
+      rows.forEach((text) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.textContent = text;
+        resultBox.appendChild(row);
+      });
+      message.textContent =
+        "Done. Event #" + data.event_id + " saved for human verification.";
+    } catch (e) {
+      message.textContent = e.message;
+    }
+  });
+})();

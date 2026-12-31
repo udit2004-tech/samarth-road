@@ -8,7 +8,9 @@ from flask import Blueprint, current_app, jsonify, request, send_from_directory
 from flask_login import current_user
 from werkzeug.utils import secure_filename
 
+from app.ai_engine.anpr import read_plate
 from app.ai_engine.detector import analyze_image
+from app.integrations.mock_services import vahan_lookup
 from app.extensions import db
 from app.models import Event, Evidence
 from app.models.base import utc_now
@@ -119,3 +121,78 @@ def analyze():
 def evidence_file(filename):
     """Serve an annotated evidence image to authorized users only."""
     return send_from_directory(evidence_dir(), secure_filename(filename))
+
+
+@ai_bp.post("/anpr")
+@permission_required("events.manage")
+def anpr():
+    """Read a number plate from an uploaded image with OCR."""
+    uploaded = request.files.get("image")
+    if uploaded is None or not uploaded.filename:
+        return jsonify({"error": "Please choose an image file."}), 400
+    extension = uploaded.filename.rsplit(".", 1)[-1].lower()
+    if extension not in ALLOWED_EXTENSIONS:
+        return jsonify({"error": "Only JPG, PNG or WEBP images are allowed."}), 400
+
+    file_id = uuid.uuid4().hex
+    image_path = evidence_dir() / f"{file_id}-plate.{extension}"
+    uploaded.save(image_path)
+
+    try:
+        result = read_plate(image_path)
+    except Exception:
+        return jsonify({"error": "Plate OCR failed on this image."}), 500
+
+    best = result["best"]
+    plate = best["plate"] if best else None
+    format_valid = bool(best and best["format_valid"])
+    mock_vahan = vahan_lookup(plate) if plate and format_valid else None
+    title = (
+        f"ANPR plate read: {plate}"
+        if plate
+        else "ANPR: no plate text could be read"
+    )
+    event = Event(
+        event_type="ANPR_PLATE_READ" if plate else "ANPR_PLATE_NOT_READ",
+        module="anpr_toll",
+        severity="info" if format_valid else "warning",
+        status="open",
+        title=title,
+        description=(
+            "Real OCR reading from an uploaded image. "
+            "Vehicle details are mock demonstration data only. "
+            "Human verification is required."
+        ),
+        source_type="real",
+        confidence=best["confidence"] if best else None,
+        location_name="Uploaded image",
+        review_status="pending",
+        event_metadata={
+            "input_type": "uploaded_image",
+            "plate": plate,
+            "format_valid": format_valid,
+            "candidates": result["candidates"],
+            "raw_texts": result["raw_texts"],
+            "mock_vahan": mock_vahan,
+        },
+        occurred_at=utc_now(),
+    )
+    publish_event(event)
+    record_audit(
+        "ai.anpr_read",
+        user=current_user,
+        entity_type="event",
+        entity_id=event.id,
+        details={"plate": plate, "format_valid": format_valid},
+    )
+    db.session.commit()
+    return jsonify(
+        {
+            "event_id": event.id,
+            "plate": plate,
+            "format_valid": format_valid,
+            "candidates": result["candidates"],
+            "raw_texts": result["raw_texts"],
+            "mock_vahan": mock_vahan,
+        }
+    )

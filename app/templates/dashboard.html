@@ -97,7 +97,8 @@
 
     <section id="section-audit" class="section"><div class="panel"><h3>Audit logs</h3><div id="audit-list" class="list"></div></div></section>
 
-    <section id="section-ai" class="section"><div class="panel"><h3>AI image analysis</h3><p class="muted">Upload a road, vehicle or animal photo. The YOLO model detects vehicles, persons and animals on your computer. Every result needs human review.</p><form id="ai-form" class="form-row"><input type="file" id="ai-image" accept="image/*" required><button class="btn primary" type="submit">Analyze image</button></form><p id="ai-message" class="muted"></p></div><div class="panel" id="ai-result" hidden><h3 id="ai-title"></h3><img id="ai-annotated" alt="Annotated AI detection result" style="max-width:100%;border-radius:14px"><div id="ai-detections" class="list"></div></div></section>
+    <section id="section-ai" class="section"><div class="panel"><h3>AI image analysis</h3><p class="muted">Upload a road, vehicle or animal photo. The YOLO model detects vehicles, persons and animals on your computer. Every result needs human review.</p><form id="ai-form" class="form-row"><input type="file" id="ai-image" accept="image/*" required><button class="btn primary" type="submit">Analyze image</button></form><p id="ai-message" class="muted"></p></div><div class="panel"><h3>ANPR number plate reader</h3><p class="muted">Upload a number plate photo. OCR reads the plate, checks the Indian format, and shows mock vehicle details labelled as demonstration data.</p><form id="anpr-form" class="form-row"><input type="file" id="anpr-image" accept="image/*" required><button class="btn primary" type="submit">Read plate</button></form><p id="anpr-message" class="muted"></p><div id="anpr-result" class="list"></div></div>
+      <div class="panel" id="ai-result" hidden><h3 id="ai-title"></h3><img id="ai-annotated" alt="Annotated AI detection result" style="max-width:100%;border-radius:14px"><div id="ai-detections" class="list"></div></div></section>
 
     <section id="section-live" class="section"><div class="panel"><h3>Live event feed</h3><p class="muted">Connection: <span id="live-status" class="badge">connecting</span></p><p class="muted">The simulator creates clearly labelled simulated events for demonstration. They are not real detections and require human review.</p><button class="btn primary" id="simulate-btn" type="button">Simulate event</button></div><div id="live-feed" class="list"></div></section>
 
@@ -114,8 +115,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231e') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231f') }}"></script>
 {% endblock %}
+
 
 
 

@@ -1,3 +1,4 @@
 ﻿# SAMARTH-Road AI dependencies (Phase 6)
 # Installed separately so the core dashboard stays light.
 ultralytics==8.4.264
+easyocr==1.7.2
