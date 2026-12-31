@@ -7,14 +7,15 @@
       <div><strong>SAMARTH-Road</strong><small>ICCC Console</small></div>
     </div>
     <nav>
-      <button class="nav-btn active" data-section="overview">Overview</button>
-      <button class="nav-btn" data-section="vehicles">Vehicles</button>
-      <button class="nav-btn" data-section="events">Events</button>
-      <button class="nav-btn" data-section="devices">IoT Devices</button>
-      <button class="nav-btn" data-section="notifications">Notifications</button>
-      <button class="nav-btn" data-section="users">Users &amp; Roles</button>
-      <button class="nav-btn" data-section="audit">Audit Logs</button>
-      <button class="nav-btn" data-section="modules">10 Modules</button>
+      <button class="nav-btn active" data-section="overview" data-i18n="overview">Overview</button>
+      <button class="nav-btn" data-section="vehicles" data-i18n="vehicles">Vehicles</button>
+      <button class="nav-btn" data-section="events" data-i18n="events">Events</button>
+      <button class="nav-btn" data-section="devices" data-i18n="devices">IoT Devices</button>
+      <button class="nav-btn" data-section="notifications" data-i18n="notifications">Notifications</button>
+      <button class="nav-btn" data-section="users" data-i18n="users">Users &amp; Roles</button>
+      <button class="nav-btn" data-section="audit" data-i18n="audit">Audit Logs</button>
+      <button class="nav-btn" data-section="settings" data-i18n="settings">Settings</button>
+      <button class="nav-btn" data-section="modules" data-i18n="modules">10 Modules</button>
     </nav>
     <div class="side-note">Prototype mode<br>Mock integrations<br>Simulated hardware</div>
   </aside>
@@ -27,6 +28,7 @@
       </div>
       <div class="top-actions">
         <input id="global-search" type="search" placeholder="Search current list…">
+        <button class="btn" id="lang-btn" type="button">हिंदी</button>
         <button class="btn" id="theme-btn" type="button">Light theme</button>
         <button class="btn" id="refresh-btn" type="button">Refresh</button>
         <button class="btn danger" id="logout-btn" type="button">Logout</button>
@@ -93,6 +95,8 @@
 
     <section id="section-audit" class="section"><div class="panel"><h3>Audit logs</h3><div id="audit-list" class="list"></div></div></section>
 
+    <section id="section-settings" class="section"><div class="panel"><h3>Reports</h3><p class="muted">Download all events as CSV. Demo rows remain labelled simulated.</p><a class="btn primary" href="/api/reports/events.csv">Download events CSV</a></div><form id="password-form" class="panel form-row"><input type="password" id="current-password" required placeholder="Current password" autocomplete="current-password"><input type="password" id="new-password" required minlength="10" placeholder="New password (min 10 characters)" autocomplete="new-password"><button class="btn primary" type="submit">Change password</button></form><p id="settings-message" class="muted"></p></section>
+
     <section id="section-modules" class="section">
       <div class="cards" id="modules-grid"></div>
     </section>
@@ -103,8 +107,9 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231b') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231c') }}"></script>
 {% endblock %}
+
 
 
 

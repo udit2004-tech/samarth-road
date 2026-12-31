@@ -56,7 +56,7 @@ async function loadExtra() {
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(map);
-      L.marker([28.367, 79.4304]).addTo(map)
+      L.marker([28.367, 79.4304], { icon: L.divIcon({ className: 'demo-pin', html: '<span></span>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map)
         .bindPopup("<b>Demo location, Bareilly</b><br>Simulated node position.")
         .openPopup();
       setTimeout(() => map.invalidateSize(), 300);
@@ -106,3 +106,57 @@ if (document.getElementById("notifications-list")) {
   });
 }
 
+
+
+/* Phase 4 Step 3: Hindi/English toggle and change password. */
+const I18N = {
+  en: {
+    overview: "Overview", vehicles: "Vehicles", events: "Events",
+    devices: "IoT Devices", notifications: "Notifications",
+    users: "Users & Roles", audit: "Audit Logs",
+    settings: "Settings", modules: "10 Modules"
+  },
+  hi: {
+    overview: "अवलोकन", vehicles: "वाहन", events: "घटनाएँ",
+    devices: "IoT उपकरण", notifications: "सूचनाएँ",
+    users: "उपयोगकर्ता और भूमिकाएँ", audit: "ऑडिट लॉग",
+    settings: "सेटिंग्स", modules: "10 मॉड्यूल"
+  }
+};
+let currentLang = "en";
+
+const langBtn = document.getElementById("lang-btn");
+if (langBtn) {
+  langBtn.addEventListener("click", () => {
+    currentLang = currentLang === "en" ? "hi" : "en";
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.dataset.i18n;
+      if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
+    });
+    const active = document.querySelector(".nav-btn.active");
+    if (active) document.getElementById("page-title").textContent = active.textContent;
+    langBtn.textContent = currentLang === "en" ? "हिंदी" : "English";
+    document.documentElement.lang = currentLang;
+  });
+}
+
+const passwordForm = document.getElementById("password-form");
+if (passwordForm) {
+  passwordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("settings-message");
+    try {
+      await api("/api/auth/change-password", {
+        method: "POST",
+        body: JSON.stringify({
+          current_password: document.getElementById("current-password").value,
+          new_password: document.getElementById("new-password").value
+        })
+      });
+      message.textContent = "Password changed successfully.";
+      passwordForm.reset();
+    } catch (e) {
+      message.textContent = e.message;
+    }
+  });
+}
