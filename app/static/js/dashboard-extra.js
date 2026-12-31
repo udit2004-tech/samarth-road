@@ -304,3 +304,62 @@ if (passwordForm) {
   });
 })();
 
+
+/* Phase 7: simulated IoT control. */
+(function initIot() {
+  const stateEl = document.getElementById("iot-state");
+  const messageEl = document.getElementById("iot-message");
+  if (!stateEl) return;
+
+  function showState(state) {
+    stateEl.textContent =
+      "Water " + state.water_level_percent + "% | Glare LDR " +
+      state.glare_ldr + " | Blind-spot " + state.blindspot_distance_cm +
+      " cm | Bollard " + state.bollard + " | Toll barrier " +
+      state.toll_barrier + " | Signal " + state.signal_mode +
+      " | Mode " + state.mode;
+  }
+
+  api("/api/iot/state").then(showState).catch(() => {});
+
+  document.querySelectorAll("[data-sensor]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const input = document.getElementById(button.dataset.input);
+      try {
+        const data = await api("/api/iot/sensor", {
+          method: "POST",
+          body: JSON.stringify({
+            sensor: button.dataset.sensor,
+            value: Number(input.value)
+          })
+        });
+        showState(data.state);
+        messageEl.textContent = data.alert_event_id
+          ? "Alert event #" + data.alert_event_id + " created (simulated)."
+          : "Reading saved. No threshold crossed.";
+      } catch (e) {
+        messageEl.textContent = e.message;
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-device]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      try {
+        const data = await api("/api/iot/actuator", {
+          method: "POST",
+          body: JSON.stringify({
+            device: button.dataset.device,
+            action: button.dataset.action,
+            vehicle_present: document.getElementById("iot-vehicle").checked
+          })
+        });
+        showState(data.state);
+        messageEl.textContent =
+          button.dataset.device + " -> " + button.dataset.action + " done.";
+      } catch (e) {
+        messageEl.textContent = e.message;
+      }
+    });
+  });
+})();

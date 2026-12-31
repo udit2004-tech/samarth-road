@@ -38,6 +38,7 @@ def create_app(config_name: str | None = None) -> Flask:
     from app.routes.reports import reports_bp
     from app.routes.simulations import simulations_bp
     from app.routes.ai import ai_bp
+    from app.routes.iot import iot_bp
     from app.realtime import register_realtime
 
     @login_manager.user_loader
@@ -49,6 +50,7 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(reports_bp)
     app.register_blueprint(simulations_bp)
     app.register_blueprint(ai_bp)
+    app.register_blueprint(iot_bp)
     register_realtime(socketio)
     app.register_blueprint(admin_bp)
     app.register_blueprint(auth_bp)
@@ -87,6 +89,7 @@ def create_app(config_name: str | None = None) -> Flask:
         return "Internal server error", 500
 
     return app
+
 
 
 

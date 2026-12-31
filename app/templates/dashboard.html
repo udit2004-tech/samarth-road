@@ -15,6 +15,7 @@
       <button class="nav-btn" data-section="users" data-i18n="users">Users &amp; Roles</button>
       <button class="nav-btn" data-section="audit" data-i18n="audit">Audit Logs</button>
       <button class="nav-btn" data-section="ai" data-i18n="ai">AI Analysis</button>
+      <button class="nav-btn" data-section="iot" data-i18n="iot">IoT Control</button>
       <button class="nav-btn" data-section="live" data-i18n="live">Live Feed</button>
       <button class="nav-btn" data-section="settings" data-i18n="settings">Settings</button>
       <button class="nav-btn" data-section="modules" data-i18n="modules">10 Modules</button>
@@ -100,6 +101,8 @@
     <section id="section-ai" class="section"><div class="panel"><h3>AI image analysis</h3><p class="muted">Upload a road, vehicle or animal photo. The YOLO model detects vehicles, persons and animals on your computer. Every result needs human review.</p><form id="ai-form" class="form-row"><input type="file" id="ai-image" accept="image/*" required><button class="btn primary" type="submit">Analyze image</button></form><p id="ai-message" class="muted"></p></div><div class="panel"><h3>ANPR number plate reader</h3><p class="muted">Upload a number plate photo. OCR reads the plate, checks the Indian format, and shows mock vehicle details labelled as demonstration data.</p><form id="anpr-form" class="form-row"><input type="file" id="anpr-image" accept="image/*" required><button class="btn primary" type="submit">Read plate</button></form><p id="anpr-message" class="muted"></p><div id="anpr-result" class="list"></div></div>
       <div class="panel" id="ai-result" hidden><h3 id="ai-title"></h3><img id="ai-annotated" alt="Annotated AI detection result" style="max-width:100%;border-radius:14px"><div id="ai-detections" class="list"></div></div></section>
 
+    <section id="section-iot" class="section"><div class="panel"><h3>Simulated IoT control</h3><p class="muted">Hardware is not connected yet. These controls simulate Arduino/ESP32 sensors and actuators. Every alert is labelled simulated.</p><p id="iot-state" class="muted">Loading state...</p></div><div class="panel"><h3>Sensors</h3><label>Water level % <input type="range" id="iot-water" min="0" max="100" value="20"></label><button class="btn" data-sensor="water_level" data-input="iot-water" type="button">Send water reading</button><label>Glare LDR <input type="range" id="iot-glare" min="0" max="1023" value="300"></label><button class="btn" data-sensor="glare" data-input="iot-glare" type="button">Send glare reading</button><label>Blind-spot distance cm <input type="range" id="iot-blind" min="2" max="400" value="250"></label><button class="btn" data-sensor="blindspot" data-input="iot-blind" type="button">Send distance reading</button></div><div class="panel"><h3>Actuators</h3><label><input type="checkbox" id="iot-vehicle"> Vehicle present in bollard path</label><button class="btn" data-device="bollard" data-action="raise" type="button">Raise bollard</button><button class="btn" data-device="bollard" data-action="lower" type="button">Lower bollard</button><button class="btn" data-device="bollard" data-action="emergency_release" type="button">Emergency release</button><button class="btn" data-device="toll_barrier" data-action="open" type="button">Open toll barrier</button><button class="btn" data-device="toll_barrier" data-action="close" type="button">Close toll barrier</button><button class="btn primary" data-device="signal" data-action="emergency_green" type="button">Emergency green corridor</button><button class="btn" data-device="signal" data-action="normal" type="button">Signal normal</button><p id="iot-message" class="muted"></p></div></section>
+
     <section id="section-live" class="section"><div class="panel"><h3>Live event feed</h3><p class="muted">Connection: <span id="live-status" class="badge">connecting</span></p><p class="muted">The simulator creates clearly labelled simulated events for demonstration. They are not real detections and require human review.</p><button class="btn primary" id="simulate-btn" type="button">Simulate event</button></div><div id="live-feed" class="list"></div></section>
 
     <section id="section-settings" class="section"><div class="panel"><h3>Reports</h3><p class="muted">Download all events as CSV. Demo rows remain labelled simulated.</p><a class="btn primary" href="/api/reports/events.csv">Download events CSV</a></div><form id="password-form" class="panel form-row"><input type="password" id="current-password" required placeholder="Current password" autocomplete="current-password"><input type="password" id="new-password" required minlength="10" placeholder="New password (min 10 characters)" autocomplete="new-password"><button class="btn primary" type="submit">Change password</button></form><p id="settings-message" class="muted"></p></section>
@@ -115,8 +118,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231g') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard-extra.js', v='20261231h') }}"></script>
 {% endblock %}
+
 
 
 
